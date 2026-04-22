@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin</title></head>
+<body style="background:#0a0a0a;color:white;text-align:center;font-family:Arial;">
+
+<h2>Admin Panel</h2>
+
+<input id="name" placeholder="Player Name"><br><br>
+<input id="mode" placeholder="Mode (sword, uhc...)"><br><br>
+<input id="points" type="number" placeholder="Points"><br><br>
+
+<button onclick="save()">Save</button>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players") || "[]");
+
+function save(){
+  let name = document.getElementById("name").value;
+  let mode = document.getElementById("mode").value;
+  let points = Number(document.getElementById("points").value);
+
+  let player = players.find(p=>p.name===name);
+
+  if(!player){
+    player = {name, modes:{}};
+    players.push(player);
+  }
+
+  player.modes[mode] = points;
+
+  localStorage.setItem("players", JSON.stringify(players));
+
+  alert("Saved!");
+}
+</script>
+
+</body>
+</html>

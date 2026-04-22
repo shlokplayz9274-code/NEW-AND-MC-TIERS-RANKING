@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rankings</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0b0b0b;
+      color: white;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 210px;
+      height: 100vh;
+      background: #111;
+      padding: 15px;
+      border-right: 1px solid #222;
+      position: fixed;
+    }
+
+    .sidebar h2 {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 10px;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 10px;
+      margin: 6px 0;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .sidebar a:hover {
+      background: #222;
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: 230px;
+      padding: 20px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #111;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #1b1b1b;
+      padding: 14px;
+      font-size: 13px;
+      color: #aaa;
+      text-align: left;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #222;
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: #1c1c1c;
+      cursor: pointer;
+    }
+
+    /* RANK STYLE */
+    .rank {
+      color: #aaa;
+      width: 50px;
+    }
+
+    /* PLAYER */
+    .player {
+      font-weight: bold;
+    }
+
+    /* REGION */
+    .region {
+      font-size: 12px;
+      color: #ffcc00;
+    }
+
+    /* MODES */
+    .modes span {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .HT {
+      background: rgba(255, 60, 60, 0.2);
+      color: #ff4d4d;
+    }
+
+    .LT {
+      background: rgba(80, 160, 255, 0.2);
+      color: #4da6ff;
+    }
+
+    .UN {
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>RANKINGS</h2>
+
+  <a href="?mode=overall">Overall</a>
+  <a href="?mode=uhc">UHC</a>
+  <a href="?mode=pot">Pot</a>
+  <a href="?mode=vanilla">Vanilla</a>
+  <a href="?mode=nethop">NethOP</a>
+  <a href="?mode=smp">SMP</a>
+  <a href="?mode=sword">Sword</a>
+  <a href="?mode=axe">Axe</a>
+  <a href="?mode=mace">Mace</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h1 id="title"></h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Player</th>
+      <th>Region</th>
+      <th>Modes</th>
+    </tr>
+  </thead>
+
+  <tbody id="table"></tbody>
+</table>
+
+</div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players") || "[]");
+
+let mode = new URLSearchParams(window.location.search).get("mode") || "overall";
+
+document.getElementById("title").innerText =
+  mode.toUpperCase() + " Rankings";
+
+function getTier(p){
+  if(p>=250) return "HT1";
+  if(p>=200) return "HT2";
+  if(p>=150) return "HT3";
+  if(p>=100) return "LT1";
+  if(p>=60) return "LT2";
+  if(p>=30) return "LT3";
+  return "-";
+}
+
+function tierClass(t){
+  if(t.startsWith("HT")) return "HT";
+  if(t.startsWith("LT")) return "LT";
+  return "UN";
+}
+
+function render(){
+
+  let list = [...players];
+
+  list.sort((a,b)=>{
+    let at = Object.values(a.modes||{}).reduce((x,y)=>x+y,0);
+    let bt = Object.values(b.modes||{}).reduce((x,y)=>x+y,0);
+    return bt - at;
+  });
+
+  let html = "";
+
+  list.forEach((p,i)=>{
+
+    let modesHTML = "";
+
+    for(let m in p.modes){
+
+      if(mode !== "overall" && m !== mode) continue;
+
+      let tier = getTier(p.modes[m]);
+
+      modesHTML += `
+        <span class="${tierClass(tier)}">
+          ${m.toUpperCase()} ${tier}
+        </span>
+      `;
+    }
+
+    if(mode !== "overall" && modesHTML === "") return;
+
+    let region = p.region || "AS";
+
+    html += `
+      <tr onclick="openProfile('${p.name}')">
+        <td class="rank">${i+1}</td>
+        <td class="player">${p.name}</td>
+        <td class="region">${region}</td>
+        <td class="modes">${modesHTML}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("table").innerHTML = html;
+}
+
+function openProfile(name){
+  window.location.href = "profile.html?name=" + name;
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Profile</title></head>
+<body style="background:#0a0a0a;color:white;text-align:center;font-family:Arial;">
+
+<h2 id="name"></h2>
+<div id="modes"></div>
+
+<button onclick="back()">Back</button>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players") || "[]");
+
+let name = new URLSearchParams(window.location.search).get("name");
+let p = players.find(x=>x.name===name);
+
+if(p){
+  document.getElementById("name").innerText = p.name;
+
+  let html = "";
+  for(let m in p.modes){
+    html += `<p>${m.toUpperCase()}: ${p.modes[m]} pts</p>`;
+  }
+
+  document.getElementById("modes").innerHTML = html;
+}
+
+function back(){
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
